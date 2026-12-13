@@ -11,7 +11,7 @@
 :root[data-theme=dark]{--bg:#0f1a25;--p:#162434;--t:#e6eef6;--m:#99adc0;--g:#31465a;--a:#6fb1ff;--b:#ff9a62;--c:#4fd1c0;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 system-ui,sans-serif}
-main{max-width:980px;margin:auto;padding:16px}
+main{max-width:1400px;margin:auto;padding:16px}
 h1{font-size:1.7rem;margin:0}h2{font-size:1.1rem;margin:24px 0 8px}
 .card{background:var(--p);border:1px solid var(--g);border-radius:8px;padding:10px;overflow-x:auto}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
@@ -23,23 +23,27 @@ text{fill:var(--t);font:13px system-ui}
 table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
 td,th{border:1px solid var(--g);padding:4px 7px;text-align:right;white-space:nowrap}
 small,.m{color:var(--m)}
+.v td{border:0;border-bottom:1px solid var(--g);padding:11px 6px;font-size:15px}.v td:first-child{text-align:left;color:var(--m)}
 @media print{:root{--bg:#fff;--p:#fff;--t:#000;--m:#333;--g:#bbb;--a:#0b4a99;--b:#9a3000;--c:#07574f}.bar{display:none}.card{break-inside:avoid}@page{size:A3}}
 </style>
 </head>
 <body><main>
 <h1>Dördbəndli mexanizm, variant 16-1</h1>
 <div class="m">Azərbaycan Texniki Universiteti, M546A1 · Abbasov Rəsul · Müəllim: Məmmədov Firuz</div>
-<p>l<sub>AB</sub> = 0,20 m; x = l<sub>BC</sub> = 0,70 m; y = l<sub>CD</sub> = 0,38 m; l<sub>BE</sub> = 1,5·l<sub>BC</sub> = 1,05 m; ω₁ = 3,2 rad/s (sabit)</p>
 <div class="bar">
 <button id="play">▶ Başlat</button>
 <label>Fırlanma <select id="dir"><option value="1">saat əqrəbinin əksinə</option><option value="-1">saat əqrəbi ilə</option></select></label>
 <label>B₁ bucağı <select id="s"><option>0</option><option>30</option><option>60</option><option>90</option></select>°</label>
+<button id="reset">↺ Sıfırla</button>
+<label>Sürət <select id="sp"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1">1×</option><option value="2">2×</option></select></label>
 <input id="r" type="range" min="0" max="360" value="0" aria-label="φ bucağı"><b id="f"></b>
 </div>
 <div class="card"><svg id="mech" viewBox="-1.55 -0.55 1.9 1.15"></svg></div>
+<div class="bar"><label><input type="checkbox" id="c8" checked> 8 vəziyyət</label><label><input type="checkbox" id="ca" checked> Pərgar qövsləri</label><label><input type="checkbox" id="ct" checked> E trayektoriyası</label><label><input type="checkbox" id="cd" checked> Ölçülər</label><label><input type="checkbox" id="cg" checked> Tor</label></div>
+<h2>Verilənlər və cari vəziyyət</h2>
+<div class="card"><table class="v"><tr><td>l<sub>AB</sub><td>0,20 m<tr><td>l<sub>BC</sub><td>0,70 m<tr><td>l<sub>CD</sub><td>0,38 m<tr><td>l<sub>BE</sub> = 1,5·l<sub>BC</sub><td>1,05 m<tr><td>x<td>0,70 m<tr><td>y<td>0,38 m<tr><td>ω₁<td>3,2 rad/s<tr><td>m₂<td>3,5 kq<tr><td>m₃<td>4,5 kq<tr><td>J<sub>S1</sub><td>0,12 kq·m²<tr><td>J<sub>S2</sub><td>0,25 kq·m²<tr><td>J<sub>C3</sub><td>0,60 kq·m²<tr><td>J<sub>m</sub><td>0,04 kq·m²<tr><td>F<sub>m</sub><td>6,0 kN<tr><td>δ<td>0,08</table><table class="v" id="now"></table></div>
 <h2>Sürət və təcil planları</h2>
 <div class="two"><div class="card">Sürətlər (m/s)<svg id="vp" viewBox="0 0 300 260"></svg></div><div class="card">Təcillər (m/s²)<svg id="ap" viewBox="0 0 300 260"></svg></div></div>
-<div class="card" id="now" style="margin-top:12px"></div>
 <h2>Səkkiz vəziyyət (koordinat başlanğıcı A, metrlə)</h2>
 <div class="card"><table id="tb"></table></div>
 <h2>Kağız üzərində qurma (M 1:5)</h2>
@@ -77,20 +81,29 @@ let ang=0,on=0,last=0;
 function draw(){
 const s=+$('s').value,o=calc(s+ang);
 let g='',path='';for(let i=0;i<=360;i+=4)path+=P(calc(i).E)+' ';
-for(let i=0;i<8;i++){const q=calc(s+i*45*+$('dir').value);g+=ln([0,0],q.B,'g',.004)+ln(q.B,q.E,'g',.004)+ln(D,q.C,'g',.004)+`<text x="${q.E[0]}" y="${-q.E[1]}" style="font-size:.04px">E${i+1}</text>`}
-g+=`<polyline points="${path}" fill="none" stroke="var(--b)" stroke-width=".006"/><circle r=".2" fill="none" stroke="var(--m)" stroke-width=".003" stroke-dasharray=".02"/>`;
+const on_=i=>$(i).checked,arc=(c,p,r)=>{const a=Math.atan2(p[1]-c[1],p[0]-c[0]);return`<polyline points="${[-.2,-.1,0,.1,.2].map(d=>P([c[0]+r*Math.cos(a+d),c[1]+r*Math.sin(a+d)])).join(' ')}" fill="none" stroke="var(--m)" stroke-width=".004"/>`};
+if(on_('cg'))for(let i=-15;i<=6;i++){const v=i/10;g+=ln([v,-.6],[v,.55],'g',.0015);if(i>=-5&&i<=5)g+=ln([-1.55,v],[.35,v],'g',.0015)}
+if(on_('ca'))for(let i=0;i<8;i++){const q=calc(s+i*45*+$('dir').value);g+=arc(q.B,q.C,.7)+arc(D,q.C,.38)}
+if(on_('cd'))g+=ln([-.7,-.3],[0,-.3],'m',.004)+ln([-.7,-.33],D,'m',.002)+ln([0,-.33],[0,0],'m',.002)+ln([.27,0],[.27,.38],'m',.004)+ln(D,[.3,.38],'m',.002)+ln([0,0],[.3,0],'m',.002)+'<text x="-.45" y=".36" style="font-size:.045px">x = 0,70 m</text><text x=".12" y="-.41" style="font-size:.045px">y = 0,38 m</text>';
+if(on_('c8'))for(let i=0;i<8;i++){const q=calc(s+i*45*+$('dir').value);g+=ln([0,0],q.B,'g',.004)+ln(q.B,q.E,'g',.004)+ln(D,q.C,'g',.004)+`<text x="${q.E[0]}" y="${-q.E[1]}" style="font-size:.04px">E${i+1}</text>`}
+if(on_('ct'))g+=`<polyline points="${path}" fill="none" stroke="var(--b)" stroke-width=".006"/>`;
+g+=`<circle r=".2" fill="none" stroke="var(--m)" stroke-width=".003" stroke-dasharray=".02"/>`;
 g+=ln([0,0],o.B,'b',.018)+ln(o.B,o.E,'a',.014)+ln(D,o.C,'c',.018);
 for(const[nm,p]of Object.entries({A:[0,0],B:o.B,C:o.C,D,E:o.E}))g+=`<circle cx="${p[0]}" cy="${-p[1]}" r=".016" fill="var(--p)" stroke="var(--t)" stroke-width=".006"/><text x="${p[0]+.025}" y="${-p[1]-.025}" style="font-size:.055px">${nm}</text>`;
 $('mech').innerHTML=g;$('f').textContent='φ = '+Math.round(((s+ang)%360+360)%360)+'°';
 plan('vp',{B:o.vB,C:o.vC,E:o.vE,S2:o.vS2});plan('ap',{B:o.aB,C:o.aC,E:o.aE,S2:o.aS2});
-$('now').innerHTML=`ω₂ = ${n(o.w2)} rad/s; ω₃ = ${n(o.w3)} rad/s; ε₂ = ${n(o.e2)} rad/s²; ε₃ = ${n(o.e3)} rad/s² <small>(müsbət: saat əqrəbinin əksinə)</small>`}
+$('now').innerHTML=[['φ',$('f').textContent.slice(4)],['ω₂',n(o.w2)+' rad/s'],['ω₃',n(o.w3)+' rad/s'],['ε₂',n(o.e2)+' rad/s²'],['ε₃',n(o.e3)+' rad/s²'],['|vE|',n(len(o.vE))+' m/s'],['|aE|',n(len(o.aE))+' m/s²']].map(r=>`<tr><td>${r[0]}<td>${r[1]}`).join('')}
 function table(){let h='<tr>'+['№','φ°','Cx','Cy','Ex','Ey','ω₂','ω₃','ε₂','ε₃','vC','vE','aC','aE'].map(x=>`<th>${x}`).join('');
 for(let i=0;i<8;i++){const a=((+$('s').value+i*45*+$('dir').value)%360+360)%360,o=calc(a);h+=`<tr><td>${i+1}<td>${a}`+[...o.C,...o.E,o.w2,o.w3,o.e2,o.e3,len(o.vC),len(o.vE),len(o.aC),len(o.aE)].map(v=>'<td>'+n(v)).join('')}
 $('tb').innerHTML=h}
-function tick(t){if(!on)return;ang+=+$('dir').value*(t-last)*.04;last=t;$('r').value=((ang%360)+360)%360;draw();requestAnimationFrame(tick)}
+function tick(t){if(!on)return;ang+=+$('dir').value*(t-last)*.1833*+$('sp').value;last=t;$('r').value=((ang%360)+360)%360;draw();requestAnimationFrame(tick)}
 $('play').onclick=()=>{on=!on;$('play').textContent=on?'❚❚ Dayandır':'▶ Başlat';if(on){last=performance.now();requestAnimationFrame(tick)}};
 $('r').oninput=e=>{ang=+e.target.value;draw()};
 $('s').onchange=$('dir').onchange=()=>{draw();table()};
-draw();table();
+$('reset').onclick=()=>{ang=0;$('r').value=0;draw()};
+for(const i of['c8','ca','ct','cd','cg'])$(i).onchange=draw;
+$('tb').onclick=e=>{const i=e.target.closest('tr').rowIndex;if(!i)return;if(on)$('play').click();ang=(i-1)*45*+$('dir').value;$('r').value=(ang%360+360)%360;draw()};
+$('sp').value='.25';
+draw();table();$('play').click();
 </script>
 </body></html>
