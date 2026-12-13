@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sərbəst iş 16-1 · Dördbəndli mexanizm</title>
+<meta name="claude:search" content="Dördbəndli manipulyator mexanizminin interaktiv kinematik modeli, Tapşırıq 16, variant 1. Animasiya, səkkiz vəziyyət, sürət və təcil planları və koordinat cədvəli. Four-bar linkage simulator.">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#eef3f7;--p:#fff;--t:#14283b;--m:#5b7085;--g:#c6d4e0;--a:#1565c0;--b:#c2410c;--c:#0f766e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1a25;--p:#162434;--t:#e6eef6;--m:#99adc0;--g:#31465a;--a:#6fb1ff;--b:#ff9a62;--c:#4fd1c0;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1a25;--p:#162434;--t:#e6eef6;--m:#99adc0;--g:#31465a;--a:#6fb1ff;--b:#ff9a62;--c:#4fd1c0;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:16px}
+h1{font-size:1.7rem;margin:0}h2{font-size:1.1rem;margin:24px 0 8px}
+.card{background:var(--p);border:1px solid var(--g);border-radius:8px;padding:10px;overflow-x:auto}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+button,select{font:inherit;padding:6px 12px;background:var(--p);color:var(--t);border:1px solid var(--g);border-radius:6px}
+input[type=range]{flex:1;min-width:160px}
+svg{width:100%;height:auto;display:block}
+text{fill:var(--t);font:13px system-ui}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+td,th{border:1px solid var(--g);padding:4px 7px;text-align:right;white-space:nowrap}
+small,.m{color:var(--m)}
+@media print{:root{--bg:#fff;--p:#fff;--t:#000;--m:#333;--g:#bbb;--a:#0b4a99;--b:#9a3000;--c:#07574f}.bar{display:none}.card{break-inside:avoid}@page{size:A3}}
+</style>
+</head>
+<body><main>
+<h1>Dördbəndli mexanizm, variant 16-1</h1>
+<div class="m">Azərbaycan Texniki Universiteti, M546A1 · Abbasov Rəsul · Müəllim: Məmmədov Firuz</div>
+<p>l<sub>AB</sub> = 0,20 m; x = l<sub>BC</sub> = 0,70 m; y = l<sub>CD</sub> = 0,38 m; l<sub>BE</sub> = 1,5·l<sub>BC</sub> = 1,05 m; ω₁ = 3,2 rad/s (sabit)</p>
+<div class="bar">
+<button id="play">▶ Başlat</button>
+<label>Fırlanma <select id="dir"><option value="1">saat əqrəbinin əksinə</option><option value="-1">saat əqrəbi ilə</option></select></label>
+<label>B₁ bucağı <select id="s"><option>0</option><option>30</option><option>60</option><option>90</option></select>°</label>
+<input id="r" type="range" min="0" max="360" value="0" aria-label="φ bucağı"><b id="f"></b>
+</div>
+<div class="card"><svg id="mech" viewBox="-1.55 -0.55 1.9 1.15"></svg></div>
+<h2>Sürət və təcil planları</h2>
+<div class="two"><div class="card">Sürətlər (m/s)<svg id="vp" viewBox="0 0 300 260"></svg></div><div class="card">Təcillər (m/s²)<svg id="ap" viewBox="0 0 300 260"></svg></div></div>
+<div class="card" id="now" style="margin-top:12px"></div>
+<h2>Səkkiz vəziyyət (koordinat başlanğıcı A, metrlə)</h2>
+<div class="card"><table id="tb"></table></div>
+<h2>Kağız üzərində qurma (M 1:5)</h2>
+<div class="card"><ol>
+<li>A nöqtəsini seçin. D-ni A-dan 140 mm sola və 76 mm yuxarıya qoyun.</li>
+<li>Mərkəzi A, radiusu 40 mm olan çevrə çəkin və onu 45°-dən bir B₁…B₈ nöqtələrinə bölün.</li>
+<li>Mərkəzi D, radiusu 76 mm olan qövs çəkin.</li>
+<li>Hər B nöqtəsindən 140 mm radiuslu qövs çəkin. D qövsü ilə aşağıdakı kəsişmə C nöqtəsidir.</li>
+<li>BC xəttini C tərəfə uzadın və BE = 210 mm ölçün. Alınan E nöqtələrini hamar əyri ilə birləşdirin.</li>
+</ol></div>
+<h2>Riyazi model</h2>
+<div class="card">B = l<sub>AB</sub>(cos φ, sin φ), D = (−x, y)<br>|C − B| = l<sub>BC</sub>, |C − D| = l<sub>CD</sub>; E = B + 1,5(C − B)<br>v<sub>C</sub> = v<sub>B</sub> + ω₂ × BC = ω₃ × DC<br>a<sub>C</sub> = a<sub>B</sub> − ω₂²BC + ε₂ × BC = −ω₃²DC + ε₃ × DC
+<p><small>S₂ və S₃ bəndlərin orta nöqtələri kimi götürülüb. Fırlanma istiqaməti və B₁ başlanğıcı sxemə görə seçilib, müəllim nümunəsi ilə yoxlayın. Dinamik hesablama (volan və s.) bu səhifəyə daxil deyil.</small></p></div>
+</main>
+<script>
+const $=i=>document.getElementById(i),D=[-.7,.38],W=3.2;
+const add=(a,b,k=1)=>[a[0]+k*b[0],a[1]+k*b[1]],sub=(a,b)=>add(a,b,-1),len=a=>Math.hypot(...a),R=a=>[-a[1],a[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+function calc(deg){
+const w=W*+$('dir').value,t=deg*Math.PI/180,B=[.2*Math.cos(t),.2*Math.sin(t)];
+const d=len(sub(D,B)),u=add([0,0],sub(D,B),1/d),q=(.49-.1444+d*d)/(2*d),h=Math.sqrt(.49-q*q),C=add(add(B,u,q),R(u),h);
+const b=sub(C,B),c=sub(C,D),det=b[1]*c[0]-c[1]*b[0];
+const solve=r=>[-dot(r,c)/det,-dot(r,b)/det];
+const vB=add([0,0],R(B),w),[w2,w3]=solve(add([0,0],vB,-1)),vC=add([0,0],R(c),w3);
+const aB=add([0,0],B,-w*w),k=add(add(add([0,0],c,-w3*w3),aB,-1),b,w2*w2),[e2,e3]=solve(k),aC=add(add([0,0],c,-w3*w3),R(c),e3);
+const mid=(p,q,k)=>add(p,sub(q,p),k);
+return{B,C,E:mid(B,C,1.5),S2:mid(B,C,.5),S3:add(D,c,.5),vB,vC,vE:mid(vB,vC,1.5),vS2:mid(vB,vC,.5),aB,aC,aE:mid(aB,aC,1.5),aS2:mid(aB,aC,.5),w2,w3,e2,e3}}
+const P=p=>p[0]+','+(-p[1]);
+const ln=(a,b,col,w,x='')=>`<line x1="${a[0]}" y1="${-a[1]}" x2="${b[0]}" y2="${-b[1]}" stroke="var(--${col})" stroke-width="${w}" stroke-linecap="round" ${x}/>`;
+const n=(v,k=3)=>v.toFixed(k).replace('.',',');
+function plan(id,o){const e=Object.entries(o),m=Math.max(...e.map(x=>len(x[1])))||1,k=105/m;
+let s='';for(const[nm,v]of e){const x=150+v[0]*k,y=130-v[1]*k;s+=`<line x1="150" y1="130" x2="${x}" y2="${y}" stroke="var(--${nm==='E'?'b':'a'})" stroke-width="2"/><circle cx="${x}" cy="${y}" r="3" fill="var(--t)"/><text x="${x+5}" y="${y-4}">${nm.toLowerCase()} ${n(len(v),2)}</text>`}
+if(o.B&&o.E)s+=`<line x1="${150+o.B[0]*k}" y1="${130-o.B[1]*k}" x2="${150+o.E[0]*k}" y2="${130-o.E[1]*k}" stroke="var(--c)" stroke-dasharray="4"/>`;
+$(id).innerHTML=s+'<text x="136" y="146">p</text>'}
+let ang=0,on=0,last=0;
+function draw(){
+const s=+$('s').value,o=calc(s+ang);
+let g='',path='';for(let i=0;i<=360;i+=4)path+=P(calc(i).E)+' ';
+for(let i=0;i<8;i++){const q=calc(s+i*45*+$('dir').value);g+=ln([0,0],q.B,'g',.004)+ln(q.B,q.E,'g',.004)+ln(D,q.C,'g',.004)+`<text x="${q.E[0]}" y="${-q.E[1]}" style="font-size:.04px">E${i+1}</text>`}
+g+=`<polyline points="${path}" fill="none" stroke="var(--b)" stroke-width=".006"/><circle r=".2" fill="none" stroke="var(--m)" stroke-width=".003" stroke-dasharray=".02"/>`;
+g+=ln([0,0],o.B,'b',.018)+ln(o.B,o.E,'a',.014)+ln(D,o.C,'c',.018);
+for(const[nm,p]of Object.entries({A:[0,0],B:o.B,C:o.C,D,E:o.E}))g+=`<circle cx="${p[0]}" cy="${-p[1]}" r=".016" fill="var(--p)" stroke="var(--t)" stroke-width=".006"/><text x="${p[0]+.025}" y="${-p[1]-.025}" style="font-size:.055px">${nm}</text>`;
+$('mech').innerHTML=g;$('f').textContent='φ = '+Math.round(((s+ang)%360+360)%360)+'°';
+plan('vp',{B:o.vB,C:o.vC,E:o.vE,S2:o.vS2});plan('ap',{B:o.aB,C:o.aC,E:o.aE,S2:o.aS2});
+$('now').innerHTML=`ω₂ = ${n(o.w2)} rad/s; ω₃ = ${n(o.w3)} rad/s; ε₂ = ${n(o.e2)} rad/s²; ε₃ = ${n(o.e3)} rad/s² <small>(müsbət: saat əqrəbinin əksinə)</small>`}
+function table(){let h='<tr>'+['№','φ°','Cx','Cy','Ex','Ey','ω₂','ω₃','ε₂','ε₃','vC','vE','aC','aE'].map(x=>`<th>${x}`).join('');
+for(let i=0;i<8;i++){const a=((+$('s').value+i*45*+$('dir').value)%360+360)%360,o=calc(a);h+=`<tr><td>${i+1}<td>${a}`+[...o.C,...o.E,o.w2,o.w3,o.e2,o.e3,len(o.vC),len(o.vE),len(o.aC),len(o.aE)].map(v=>'<td>'+n(v)).join('')}
+$('tb').innerHTML=h}
+function tick(t){if(!on)return;ang+=+$('dir').value*(t-last)*.04;last=t;$('r').value=((ang%360)+360)%360;draw();requestAnimationFrame(tick)}
+$('play').onclick=()=>{on=!on;$('play').textContent=on?'❚❚ Dayandır':'▶ Başlat';if(on){last=performance.now();requestAnimationFrame(tick)}};
+$('r').oninput=e=>{ang=+e.target.value;draw()};
+$('s').onchange=$('dir').onchange=()=>{draw();table()};
+draw();table();
+</script>
+</body></html>
